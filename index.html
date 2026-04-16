@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TWG Deal Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--nv:#0d1b2a;--nv2:#132236;--nv3:#1a2e45;--nv4:#223550;--gd:#c9a84c;--gd2:#e6c97a;--tx:#e8dfc8;--tx2:#a89f8a;--tx3:#6b6358;--gr:#52b788;--rd:#e07070;--am:#f5a623;--bl:#5ba4cf;--br:rgba(201,168,76,.15);--br2:rgba(201,168,76,.3);--br3:rgba(201,168,76,.5)}
+html,body{height:100%;overflow:hidden}
+body{background:var(--nv);color:var(--tx);font-family:'Work Sans',sans-serif;font-size:13px}
+/* HEADER */
+.hdr{background:var(--nv2);border-bottom:1px solid var(--br2);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:relative;z-index:300}
+.logo{display:flex;align-items:center;gap:0px}
+.logo-img{height:30px;mix-blend-mode:screen;display:block;flex-shrink:0}
+.logo-divider{width:1px;height:22px;background:var(--br2);margin:0 12px;flex-shrink:0}
+.logo-sub{font-size:9px;color:var(--tx3);letter-spacing:1.8px;text-transform:uppercase;font-family:'Work Sans',sans-serif;font-weight:400;white-space:nowrap}
+.tabs{display:flex;gap:2px;background:rgba(255,255,255,.03);border-radius:6px;padding:3px}
+.tab{padding:5px 13px;border-radius:4px;cursor:pointer;font-size:11px;color:var(--tx2);border:none;background:transparent;font-family:'Work Sans',sans-serif;font-weight:400;transition:all .15s}
+.tab.on{background:rgba(201,168,76,.18);color:var(--gd)}
+.tab:hover:not(.on){color:var(--tx);background:rgba(255,255,255,.05)}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.badge{padding:3px 9px;border-radius:20px;font-size:9px;letter-spacing:.4px;font-weight:700;font-family:'Work Sans',sans-serif}
+.blv{background:rgba(82,183,136,.12);border:1px solid rgba(82,183,136,.28);color:var(--gr)}
+.ber{background:rgba(224,112,112,.12);border:1px solid rgba(224,112,112,.28);color:var(--rd)}
+.bld{background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.28);color:var(--am)}
+.ibtn{background:transparent;border:1px solid var(--br2);color:var(--gd);padding:5px 11px;border-radius:4px;cursor:pointer;font-size:10px;font-family:'Work Sans',sans-serif;transition:all .2s}
+.ibtn:hover{background:rgba(201,168,76,.1)}
+.nbtn{background:var(--gd);border:none;color:var(--nv);padding:5px 11px;border-radius:4px;cursor:pointer;font-size:10px;font-weight:700;font-family:'Work Sans',sans-serif}
+.nbtn:hover{background:var(--gd2)}
+/* LAYOUT */
+.view{height:calc(100vh - 52px);display:flex;flex-direction:column;overflow:hidden}
+.pl-wrap{display:grid;grid-template-columns:340px 1fr;height:calc(100vh - 52px);overflow:hidden}
+.lp{background:var(--nv2);border-right:1px solid var(--br);display:flex;flex-direction:column;overflow:hidden}
+.ph{padding:13px;border-bottom:1px solid var(--br);flex-shrink:0}
+.pt{font-family:'Work Sans',sans-serif;font-size:13px;color:var(--gd2)}
+.ps{font-size:8px;color:var(--tx3);margin-top:2px;font-family:'Work Sans',sans-serif}
+.sr{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px}
+.stc{background:var(--nv3);border:1px solid var(--br);border-radius:5px;padding:6px 4px;text-align:center}
+.sn{font-size:16px;font-weight:700;font-family:'Work Sans',sans-serif;color:var(--gd)}
+.sl{font-size:7px;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;margin-top:1px;font-family:'Work Sans',sans-serif}
+.filt{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--br);flex-wrap:wrap;flex-shrink:0}
+.fb{background:transparent;border:1px solid var(--br);color:var(--tx2);padding:2px 8px;border-radius:20px;cursor:pointer;font-size:9px;font-family:'Work Sans',sans-serif;transition:all .12s}
+.fb.on,.fb:hover{background:rgba(201,168,76,.12);border-color:var(--gd);color:var(--gd)}
+.dl{padding:7px;flex:1;overflow-y:auto}
+.dc{background:var(--nv3);border:1px solid var(--br);border-radius:7px;padding:10px;margin-bottom:6px;cursor:pointer;transition:all .12s;border-left-width:3px}
+.dc:hover,.dc.sel{border-color:var(--br2);background:var(--nv4)}
+.dc.sel{border-top-color:var(--gd);border-right-color:var(--gd);border-bottom-color:var(--gd)}
+.clr{border-left-color:var(--rd)}.clam{border-left-color:var(--am)}.clg{border-left-color:var(--gr)}.clgy{border-left-color:var(--tx3)}.clb{border-left-color:var(--bl)}
+.dct{display:flex;justify-content:space-between;align-items:flex-start;gap:5px;margin-bottom:4px}
+.dcn{font-weight:700;font-size:12px;color:var(--tx);flex:1;min-width:0;font-family:'Work Sans',sans-serif}
+.dcc{font-size:9px;color:var(--tx2);margin-top:1px}
+.sp{font-size:8px;padding:2px 6px;border-radius:20px;font-weight:700;letter-spacing:.3px;white-space:nowrap;flex-shrink:0;font-family:'Work Sans',sans-serif;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.spam{background:rgba(245,166,35,.15);color:var(--am);border:1px solid rgba(245,166,35,.25)}
+.sprd{background:rgba(224,112,112,.15);color:var(--rd);border:1px solid rgba(224,112,112,.25)}
+.spgr{background:rgba(82,183,136,.15);color:var(--gr);border:1px solid rgba(82,183,136,.25)}
+.spgy{background:rgba(107,99,88,.2);color:var(--tx3);border:1px solid rgba(107,99,88,.3)}
+.spbl{background:rgba(91,164,207,.15);color:var(--bl);border:1px solid rgba(91,164,207,.25)}
+.dcl{font-size:9px;color:var(--tx3);margin-top:3px}
+.dcs{font-size:9px;color:var(--gd);margin-top:2px}
+.dcnx{font-size:9px;color:var(--tx2);margin-top:5px;border-top:1px solid var(--br);padding-top:4px;line-height:1.4}
+.score-badge{display:inline-flex;align-items:center;gap:5px;margin-top:6px}
+.score-num{font-size:11px;font-weight:700;font-family:'Work Sans',sans-serif}
+.score-bar-mini{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden;min-width:40px}
+.score-bar-fill{height:100%;border-radius:2px;transition:width .3s}
+/* DETAIL */
+.rp{display:flex;flex-direction:column;overflow:hidden}
+.da{flex:1;overflow-y:auto;padding:16px}
+.demp{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--tx3);text-align:center}
+.dname{font-family:'Work Sans',sans-serif;font-size:20px;color:var(--gd2)}
+.dhdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.df{background:var(--nv3);border:1px solid var(--br);border-radius:6px;padding:10px}
+.dfl{font-size:8px;text-transform:uppercase;letter-spacing:1.5px;color:var(--tx3);margin-bottom:3px;font-family:'Work Sans',sans-serif;font-weight:700}
+.dfv{font-size:11px;color:var(--tx);line-height:1.5;font-family:'Work Sans',sans-serif}
+.full{grid-column:1/-1}
+.scsec{background:var(--nv3);border:1px solid var(--br);border-radius:6px;padding:10px;margin-bottom:9px}
+.sctop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sctitle{font-size:8px;color:var(--gd);text-transform:uppercase;letter-spacing:1px;font-weight:700;font-family:'Work Sans',sans-serif}
+.scgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scd{text-align:center}
+.scdl{font-size:7px;color:var(--tx3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;font-family:'Work Sans',sans-serif}
+.scc{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 3px;font-size:12px;font-weight:700;cursor:pointer;border:2px solid;transition:all .15s;user-select:none;font-family:'Work Sans',sans-serif}
+.scc:hover{transform:scale(1.12)}
+.scv{font-size:8px;color:var(--tx2);font-family:'Work Sans',sans-serif}
+.ntsec{background:var(--nv3);border:1px solid var(--br);border-radius:6px;padding:10px;margin-bottom:8px}
+.ntarea{width:100%;background:var(--nv);border:1px solid var(--br2);border-radius:5px;padding:7px 9px;color:var(--tx);font-family:'Work Sans',sans-serif;font-size:11px;resize:vertical;min-height:70px;outline:none;line-height:1.5;margin-top:4px}
+.ntarea:focus{border-color:var(--gd)}
+.abns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:6px;row-gap:5px}
+.ab{background:rgba(201,168,76,.07);border:1px solid var(--br2);color:var(--gd);padding:6px 7px;border-radius:5px;cursor:pointer;font-family:'Work Sans',sans-serif;font-size:9px;text-align:left;transition:all .15s;line-height:1.3}
+.ab:hover{background:rgba(201,168,76,.15)}
+/* CHAT */
+.chat{border-top:1px solid var(--br);display:flex;flex-direction:column;height:260px;flex-shrink:0}
+.chd{padding:8px 13px;border-bottom:1px solid var(--br);display:flex;align-items:center;gap:7px;flex-shrink:0}
+.cht{font-size:10px;color:var(--gd);font-weight:700;font-family:'Work Sans',sans-serif}
+.bdot{width:6px;height:6px;border-radius:50%;background:var(--gr);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.msgs{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px}
+.msg{display:flex;gap:6px;align-items:flex-start}
+.msg.user{flex-direction:row-reverse}
+.mav{width:22px;height:22px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;flex-shrink:0;font-family:'Work Sans',sans-serif}
+.mav.bot{background:var(--gd);color:var(--nv)}
+.mav.user{background:var(--nv3);border:1px solid var(--br2);color:var(--gd)}
+.mb{max-width:84%;padding:6px 10px;border-radius:6px;font-size:11px;line-height:1.6;white-space:pre-wrap;font-family:'Work Sans',sans-serif}
+.mb.bot{background:var(--nv3);border:1px solid var(--br);color:var(--tx)}
+.mb.user{background:rgba(201,168,76,.1);border:1px solid var(--br2);color:var(--tx)}
+.mb.tk{color:var(--tx3);font-style:italic}
+.cir{padding:7px 8px;border-top:1px solid var(--br);display:flex;gap:5px;flex-shrink:0}
+.ci{flex:1;background:var(--nv3);border:1px solid var(--br);border-radius:5px;padding:7px 10px;color:var(--tx);font-family:'Work Sans',sans-serif;font-size:11px;outline:none}
+.ci:focus{border-color:var(--br2)}
+.ci::placeholder{color:var(--tx3)}
+.csnd{background:var(--gd);border:none;border-radius:5px;padding:7px 13px;color:var(--nv);cursor:pointer;font-size:11px;font-weight:700;font-family:'Work Sans',sans-serif}
+.csnd:hover{background:var(--gd2)}
+.csnd:disabled{opacity:.4;cursor:not-allowed}
+/* KANBAN */
+.kb-wrap{flex:1;overflow-x:auto;display:flex;gap:8px;padding:10px;min-height:0}
+.kc{background:var(--nv2);border:1px solid var(--br);border-radius:7px;min-width:200px;width:220px;display:flex;flex-direction:column;flex-shrink:0}
+.kch{padding:8px 10px;border-bottom:1px solid var(--br);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.kct{font-size:10px;font-weight:700;letter-spacing:.4px;font-family:'Work Sans',sans-serif}
+.kcn{font-size:8px;color:var(--tx3);background:var(--nv3);padding:1px 6px;border-radius:20px;font-family:'Work Sans',sans-serif}
+.kcb{padding:6px;flex:1;overflow-y:auto;transition:background .15s;min-height:60px}
+.kcb.dov{background:rgba(201,168,76,.08);border-radius:5px}
+.kcard{background:var(--nv3);border:1px solid var(--br);border-radius:6px;padding:9px;margin-bottom:5px;cursor:grab;transition:all .15s;user-select:none}
+.kcard:hover{border-color:var(--br2);background:var(--nv4)}
+.kcard:active{cursor:grabbing}
+.kcard.drg{opacity:.2}
+.kcna{font-size:11px;font-weight:700;color:var(--tx);margin-bottom:2px;font-family:'Work Sans',sans-serif}
+.kcco{font-size:9px;color:var(--tx2);margin-bottom:3px}
+.kclo{font-size:8px;color:var(--tx3)}
+.kcst{font-size:8px;color:var(--gd);margin-top:2px}
+.kcscore{display:flex;align-items:center;gap:2px;margin-top:5px}
+.ksd{width:7px;height:7px;border-radius:50%}
+.kmvs{display:flex;gap:2px;margin-top:5px;padding-top:5px;border-top:1px solid var(--br);flex-wrap:wrap}
+.kmv{background:transparent;border:1px solid var(--br);color:var(--tx3);padding:2px 5px;border-radius:3px;cursor:pointer;font-size:7px;font-family:'Work Sans',sans-serif;transition:all .12s}
+.kmv:hover{border-color:var(--gd);color:var(--gd)}
+.kempty{text-align:center;padding:16px;color:var(--tx3);font-size:9px;line-height:1.5;font-family:'Work Sans',sans-serif}
+/* ANALYTICS */
+.an-wrap{flex:1;overflow-y:auto;padding:12px}
+.stitle{font-family:'Work Sans',sans-serif;font-size:14px;color:var(--gd2);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--br)}
+.kpir{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+.kpi{background:var(--nv3);border:1px solid var(--br);border-radius:6px;padding:9px 8px}
+.kpin{font-size:20px;font-weight:700;color:var(--gd);font-family:'Work Sans',sans-serif}
+.kpil{font-size:7px;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;margin-top:2px;font-family:'Work Sans',sans-serif}
+.kpis{font-size:9px;color:var(--tx2);margin-top:3px;font-family:'Work Sans',sans-serif}
+.agr{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.acard{background:var(--nv3);border:1px solid var(--br);border-radius:7px;padding:11px}
+.act{font-size:10px;color:var(--gd);font-weight:700;margin-bottom:2px;letter-spacing:.3px;font-family:'Work Sans',sans-serif}
+.acs{font-size:8px;color:var(--tx3);margin-bottom:9px;font-family:'Work Sans',sans-serif}
+.stbl{width:100%;border-collapse:collapse}
+.stbl th{font-size:7px;text-transform:uppercase;letter-spacing:.7px;color:var(--tx3);padding:3px 4px;text-align:left;border-bottom:1px solid var(--br);font-family:'Work Sans',sans-serif;font-weight:700}
+.stbl td{padding:4px;font-size:9px;border-bottom:1px solid rgba(201,168,76,.06);vertical-align:middle;font-family:'Work Sans',sans-serif}
+.sbw{height:5px;border-radius:2px;background:rgba(255,255,255,.05);overflow:hidden;width:36px}
+.sbf{height:100%;border-radius:2px}
+.htag{font-size:7px;padding:2px 6px;border-radius:20px;display:inline-block;font-weight:700;white-space:nowrap;font-family:'Work Sans',sans-serif}
+.h1t{background:rgba(82,183,136,.15);color:var(--gr);border:1px solid rgba(82,183,136,.25)}
+.h2t{background:rgba(245,166,35,.15);color:var(--am);border:1px solid rgba(245,166,35,.25)}
+.h3t{background:rgba(91,164,207,.15);color:var(--bl);border:1px solid rgba(91,164,207,.25)}
+.fr{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.flbl{width:105px;font-size:9px;color:var(--tx2);flex-shrink:0;font-family:'Work Sans',sans-serif}
+.fbar{flex:1;background:rgba(255,255,255,.04);border-radius:3px;height:15px;overflow:hidden;border:1px solid var(--br)}
+.fbarf{height:100%;display:flex;align-items:center;padding-left:6px;font-size:8px;font-weight:700;font-family:'Work Sans',sans-serif}
+.fct{width:14px;font-size:9px;color:var(--tx3);text-align:right;flex-shrink:0;font-family:'Work Sans',sans-serif}
+.hz-row{margin-bottom:10px}
+.hz-items{margin-top:4px;display:flex;flex-direction:column;gap:3px}
+.hz-item{display:flex;align-items:center;gap:6px;padding:4px 7px;background:var(--nv);border-radius:4px}
+/* REPORT */
+.rep-wrap{flex:1;overflow-y:auto;padding:14px}
+.rdoc{background:var(--nv2);border:1px solid var(--br);border-radius:8px;padding:20px;max-width:820px;margin:0 auto}
+.rmark{font-size:12px;color:var(--tx);line-height:1.85;white-space:pre-wrap;font-family:'Work Sans',sans-serif}
+.rdate{font-size:9px;color:var(--tx2);margin-top:3px;letter-spacing:.5px;margin-bottom:16px;font-family:'Work Sans',sans-serif}
+.rkpis{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--br)}
+.rk{background:var(--nv3);border:1px solid var(--br);border-radius:5px;padding:8px;text-align:center}
+.rkn{font-size:18px;font-weight:700;font-family:'Work Sans',sans-serif}
+.rkl{font-size:7px;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;margin-top:2px;font-family:'Work Sans',sans-serif}
+.gbtn{background:var(--gd);border:none;color:var(--nv);padding:9px 18px;border-radius:5px;cursor:pointer;font-size:12px;font-weight:700;font-family:'Work Sans',sans-serif;display:flex;align-items:center;gap:7px}
+.gbtn:hover{background:var(--gd2)}
+.gbtn:disabled{opacity:.5;cursor:not-allowed}
+.rbtn{background:transparent;border:1px solid var(--br2);color:var(--gd);padding:6px 12px;border-radius:4px;cursor:pointer;font-size:10px;font-family:'Work Sans',sans-serif}
+.rbtn:hover{background:rgba(201,168,76,.1)}
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(8,15,24,.87);display:flex;align-items:center;justify-content:center;z-index:500}
+.modal{background:var(--nv2);border:1px solid var(--br2);border-radius:10px;padding:24px;width:440px;max-width:92vw;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.mtitle{font-family:'Work Sans',sans-serif;font-size:16px;color:var(--gd2);margin-bottom:6px}
+.mdesc{font-size:11px;color:var(--tx2);line-height:1.6;margin-bottom:14px;font-family:'Work Sans',sans-serif}
+.mi{width:100%;background:var(--nv3);border:1px solid var(--br);border-radius:5px;padding:8px 11px;color:var(--tx);font-size:11px;font-family:'Work Sans',sans-serif;outline:none;margin-bottom:8px}
+.mi:focus{border-color:var(--br2)}
+.mbtns{display:flex;gap:7px;justify-content:flex-end}
+.mcancel{background:transparent;border:1px solid var(--br);color:var(--tx2);padding:7px 14px;border-radius:5px;cursor:pointer;font-size:11px;font-family:'Work Sans',sans-serif}
+.mok{background:var(--gd);border:none;color:var(--nv);padding:7px 16px;border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;font-family:'Work Sans',sans-serif}
+.mok:hover{background:var(--gd2)}
+.code{font-family:monospace;background:var(--nv);border:1px solid var(--br);border-radius:3px;padding:2px 5px;font-size:10px;color:var(--gd2)}
+.ndform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.fl{font-size:8px;color:var(--tx3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;font-family:'Work Sans',sans-serif;font-weight:700}
+.fi{width:100%;background:var(--nv);border:1px solid var(--br);border-radius:4px;padding:6px 8px;color:var(--tx);font-size:11px;font-family:'Work Sans',sans-serif;outline:none}
+.fi:focus{border-color:var(--br2)}
+.fif{grid-column:1/-1}
+.spin{width:18px;height:18px;border:2px solid var(--br);border-top-color:var(--gd);border-radius:50%;animation:spin .8s linear infinite;display:inline-block}
+.lspin{width:28px;height:28px;border:3px solid var(--br);border-top-color:var(--gd);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* FINANCIAL */
+.fin-kpi{background:var(--nv);border:1px solid var(--br);border-radius:5px;padding:8px 6px;text-align:center}
+.fin-val{font-size:17px;font-weight:700;font-family:'Work Sans',sans-serif;line-height:1}
+.fin-lbl{font-size:7px;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;margin-top:3px;font-family:'Work Sans',sans-serif}
+.fin-in{width:100%;background:var(--nv);border:1px solid var(--br);border-radius:4px;padding:5px 8px;color:var(--tx);font-size:11px;font-family:'Work Sans',sans-serif;outline:none;margin-top:4px}
+.fin-in:focus{border-color:var(--br2)}
+.fin-in::placeholder{color:var(--tx3)}
+.fin-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid rgba(201,168,76,.06)}
+.fin-row:last-child{border-bottom:none}
+/* ── LEGIBILITY UPGRADES ─────────────────────────────────────────── */
+:root{--tx2:#c4bbaa;--tx3:#a09688}
+body{font-size:14px;line-height:1.5}
+/* Header */
+.logo-sub{font-size:10.5px;letter-spacing:1.4px}
+.tab{font-size:12px;padding:6px 15px}
+.badge{font-size:10px;padding:4px 10px}
+.ibtn{font-size:11px;padding:6px 13px}
+.nbtn{font-size:11px;padding:6px 13px}
+/* Pipeline list */
+.pt{font-size:15px}
+.ps{font-size:11px;color:var(--tx2)}
+.sn{font-size:18px}
+.sl{font-size:10px;letter-spacing:.6px}
+.fb{font-size:11px;padding:4px 11px}
+.dcn{font-size:14px}
+.dcc{font-size:11px;margin-top:2px}
+.dcl{font-size:11px}
+.dcs{font-size:11px}
+.dcnx{font-size:11px;line-height:1.55}
+.sp{font-size:10px;padding:3px 8px}
+.spgy{color:var(--tx2)}
+/* Detail panel */
+.dname{font-size:22px}
+.dfl{font-size:10px;letter-spacing:1px}
+.dfv{font-size:13px;line-height:1.65}
+.sctitle{font-size:10px;letter-spacing:.5px}
+.scdl{font-size:9.5px;letter-spacing:.4px;color:var(--tx2)}
+.scc{width:33px;height:33px;font-size:13px}
+.scv{font-size:10px;color:var(--tx2)}
+.ntarea{font-size:13px;line-height:1.65}
+.ntarea::placeholder{color:var(--tx2)}
+.ab{font-size:11px;line-height:1.45}
+/* Chat */
+.cht{font-size:12px}
+.mav{font-size:10px;width:24px;height:24px}
+.mb{font-size:13px;line-height:1.7}
+.mb.tk{color:var(--tx2)}
+.ci{font-size:13px;padding:8px 11px}
+.ci::placeholder{color:var(--tx2)}
+.csnd{font-size:12px}
+/* Kanban */
+.kct{font-size:12px;letter-spacing:.3px}
+.kcn{font-size:10px}
+.kcna{font-size:13px}
+.kcco{font-size:11px}
+.kclo{font-size:10px}
+.kcst{font-size:10px}
+.kmv{font-size:9.5px;padding:3px 7px}
+.kempty{font-size:11px;color:var(--tx2)}
+/* Analytics */
+.stitle{font-size:16px}
+.kpin{font-size:22px}
+.kpil{font-size:10px;letter-spacing:.5px;color:var(--tx2)}
+.kpis{font-size:11px;color:var(--tx2)}
+.act{font-size:12px}
+.acs{font-size:10px;color:var(--tx2)}
+.stbl th{font-size:10px;padding:5px 6px;letter-spacing:.4px;color:var(--tx2)}
+.stbl td{font-size:11.5px;padding:6px}
+.htag{font-size:9.5px;padding:3px 7px}
+.flbl{font-size:11px;color:var(--tx2)}
+.fbarf{font-size:10px}
+.fct{font-size:10.5px}
+/* Report */
+.rmark{font-size:13.5px;line-height:1.95}
+.rdate{font-size:11px;color:var(--tx2)}
+.rkn{font-size:20px}
+.rkl{font-size:9.5px;letter-spacing:.5px;color:var(--tx2)}
+.gbtn{font-size:13px}
+.rbtn{font-size:11px}
+/* Modals */
+.mtitle{font-size:18px}
+.mdesc{font-size:13px;color:var(--tx2);line-height:1.65}
+.mi{font-size:13px}
+.mcancel{font-size:12px}
+.mok{font-size:12px}
+.code{font-size:11px}
+.fl{font-size:10px;letter-spacing:.7px}
+.fi{font-size:13px}
+/* Financial */
+.fin-val{font-size:18px}
+.fin-lbl{font-size:9.5px;letter-spacing:.5px;color:var(--tx2)}
+.fin-in{font-size:13px}
+.fin-in::placeholder{color:var(--tx2)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--br2);border-radius:2px}
+/* VERDICT BANNER */
+.vbanner{border-radius:8px;padding:11px 14px;margin-bottom:12px;display:flex;align-items:flex-start;gap:12px}
+.vbanner-icon{font-size:22px;font-weight:700;font-family:'Work Sans',sans-serif;line-height:1;flex-shrink:0}
+.vbanner-body{flex:1;min-width:0}
+.vbanner-title{font-size:12px;font-weight:700;color:var(--tx);font-family:'Work Sans',sans-serif;margin-bottom:3px}
+.vbanner-rec{font-size:11px;color:var(--tx2);line-height:1.5;font-family:'Work Sans',sans-serif}
+.vbanner-score{text-align:right;flex-shrink:0}
+/* SCORECARD BARS */
+.sbar-row{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.sbar-lbl{font-size:11px;color:var(--tx2);width:120px;flex-shrink:0;font-family:'Work Sans',sans-serif}
+.sbar-track{flex:1;height:22px;background:rgba(255,255,255,.04);border-radius:5px;border:1px solid var(--br);cursor:pointer;overflow:hidden;transition:border-color .15s}
+.sbar-track:hover{border-color:var(--br2)}
+.sbar-fill{height:100%;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:11px;font-weight:700;font-family:'Work Sans',sans-serif;transition:width .25s}
+.sbar-val{font-size:10px;color:var(--tx3);width:60px;text-align:right;flex-shrink:0;font-family:'Work Sans',sans-serif}
+/* DEAL CARD VERDICT TAG */
+.vchip{font-size:9px;font-weight:700;padding:1px 7px;border-radius:20px;font-family:'Work Sans',sans-serif;letter-spacing:.2px}
+/* STALENESS / URGENCY FLAGS */
+.sflg{font-size:8.5px;margin-top:4px;display:flex;align-items:center;gap:3px;font-family:'Work Sans',sans-serif;font-weight:600;line-height:1}
+.sflg-warn{color:var(--am)}
+.sflg-old{color:var(--rd)}
+.sflg-aged{color:var(--tx3)}
+/* DATA COMPLETENESS BAR */
+.comp-bar{height:2px;border-radius:1px;background:rgba(255,255,255,.06);margin-top:5px;overflow:hidden}
+.comp-fill{height:100%;border-radius:1px;transition:width .3s}
+</style>
+</head>
+<body>
+<div id="app">
+  <div style="display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:10px">
+    <div class="lspin"></div>
+    <span style="color:var(--tx2);font-size:12px;font-family:'Work Sans',sans-serif">Connecting to live sheet…</span>
+    <span style="color:var(--tx3);font-size:10px;margin-top:4px;font-family:'Work Sans',sans-serif">Trying multiple proxies — please wait</span>
+  </div>
+</div>
+<script>
+const LOGO_SRC="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCANkBW0DASIAAhEBAxEB/8QAHAABAAIDAQEBAAAAAAAAAAAAAAYHAQQFAgMI/8QATBABAAEDAgEGCAoIBAYCAgMAAAECAwQFEQYSITFBUWEHExQicYGRsRUWIzJCVHKhwdE0UlWToqPh8CQzNXRDU2JzgpI2gyXxRLLi/8QAGQEBAAMBAQAAAAAAAAAAAAAAAAIDBAEF/8QAJBEBAAMAAQQDAQEAAwAAAAAAAAECEQMSITFREzJBYSIUcdH/2gAMAwEAAhEDEQA/APxkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/2Q==";
+const CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vQmMIueeGeMYtJuVhQPdeWtzVXiFBOhDpJN1JnFUb-g04foZUJXQcfQL1sJ56csGktpyszBAAObOw_e/pub?output=csv";
+const PROXIES=[
+  u=>`https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+  u=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  u=>`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+];
+const STAGES=[
+  {key:'assess',label:'Assessment',pill:'spam',card:'clam',color:'var(--am)'},
+  {key:'proposal',label:'Proposal Sent',pill:'spbl',card:'clb',color:'var(--bl)'},
+  {key:'active',label:'Active / Managed',pill:'spgr',card:'clg',color:'var(--gr)'},
+  {key:'stale',label:'Stale / On Hold',pill:'sprd',card:'clr',color:'var(--rd)'},
+  {key:'closed',label:'Not Proceeding',pill:'spgy',card:'clgy',color:'var(--tx3)'},
+];
+const FALLBACK=[
+  {id:1,client:"Mr. Amoakohene",contact:"Mr. Amoakohene",location:"Nyaniba Estates, Accra",opportunity:"Long-lease and redevelopment — owner receives frequent payments while Wawa redevelops to spec.",structure:"Long Lease + Redevelopment",stageKey:"closed",stageLabel:"Not Proceeding",stagePill:"spgy",cardCls:"clgy",nextAction:"Notify client we will not be proceeding.",measure:"",notes:"Client approached us. Not viable at current terms.",capReq:0,revMo:0},
+  {id:2,client:"South La By Duku",contact:"Felix Duku",location:"South La, Accra",opportunity:"Semi-finished 2-bed apartment. Wawa to co-fund renovation then onboard for managed letting.",structure:"Renovate and Manage",stageKey:"stale",stageLabel:"Client Unresponsive",stagePill:"sprd",cardCls:"clr",nextAction:"Final follow-up call. If no response in 7 days, park and re-engage Q3.",measure:"",notes:"3 unanswered calls. May need in-person visit.",capReq:120,revMo:12},
+  {id:3,client:"Little Havana",contact:"Patricia",location:"Nyaniba Estates, Accra",opportunity:"Old building with strong hostel conversion potential. Phase 1: hostel + F&B (GF). Phase 2: boutique hotel via adjacent property acquisition.",structure:"Design Build Manage",stageKey:"assess",stageLabel:"Assessment",stagePill:"spam",cardCls:"clam",nextAction:"Peter to meet lawyer 25th. Charles to meet Mazan re: GF F&B JV proposal.",measure:"1) Mazan meeting 2) Term sheet 3) Capital raise",notes:"Owner based in Germany 6 months/year. Strong strategic fit.",capReq:250,revMo:35},
+  {id:4,client:"The Shop Accra",contact:"Patricia",location:"Ako Adjei, Nyaniba Estates",opportunity:"3-storey stilt-style mixed-use build on same client's Osu block. Linked deal to Little Havana.",structure:"Design - Build - Manage",stageKey:"assess",stageLabel:"Assessment",stagePill:"spam",cardCls:"clam",nextAction:"Dependent on Little Havana JV clarity.",measure:"Linked to LH milestones",notes:"Bundled deal opportunity. Could be single portfolio mandate.",capReq:200,revMo:28},
+  {id:5,client:"Hush Haus",contact:"Lola",location:"Osu, Accra",opportunity:"Korean rent-a-room concept: movie rooms, karaoke, gaming. F&B component. Lola has finalised business plan.",structure:"Booking Management",stageKey:"assess",stageLabel:"Assessment",stagePill:"spam",cardCls:"clam",nextAction:"Internal alignment on deal economics. Prepare Management proposal at 15-20% of revenue.",measure:"Lola finalising B&FT property lease.",notes:"Differentiated concept, low capital risk for Wawa if management-only.",capReq:80,revMo:18},
+];
+let DEALS=[],scores={},notes={},fin={},dragId=null,reportTxt=null,nextId=100;
+let USD_RATE=15.5;
+let ANTHROPIC_KEY=localStorage.getItem('twg_ak')||'';
+function getKey(){ANTHROPIC_KEY=localStorage.getItem('twg_ak')||ANTHROPIC_KEY;return ANTHROPIC_KEY;}
+let S={view:'pipeline',sel:null,filter:'all',msgs:[],botLoad:false,synced:false,loadErr:false,showModal:false,modalMode:'sync',reportLoading:false,csvUrl:CSV_URL};
+
+function gfin(id){const d=DEALS.find(x=>x.id===id);if(!d)return{capReq:0,revMo:0,yield:0,payback:0,roi:0,annRev:0};const ov=fin[id]||{};const c=+(ov.capReq!==undefined?ov.capReq:+(d.capReq||0));const m=+(ov.revMo!==undefined?ov.revMo:+(d.revMo||0));const yld=c>0&&m>0?+((m*12/c)*100).toFixed(1):+(d.yield||0);const pb=c>0&&m>0?+(c/m).toFixed(1):+(d.payback||0);const roi=yld>0?+(yld*.72).toFixed(1):+(d.roi||0);return{capReq:c,revMo:m,yield:yld,payback:pb,roi,annRev:+(m*12).toFixed(0)};}
+function sfin(id,k,v){sn2();if(!fin[id])fin[id]={};fin[id][k]=v;render();}
+function fclr(y){return y>=15?'var(--gr)':y>=10?'var(--am)':'var(--rd)';}
+function totCap(){return DEALS.reduce((a,d)=>a+gfin(d.id).capReq,0);}
+function totAnnRev(){return DEALS.reduce((a,d)=>a+gfin(d.id).annRev,0);}
+function avgYield(){const ds=DEALS.filter(d=>gfin(d.id).yield>0);return ds.length?+(ds.reduce((a,d)=>a+gfin(d.id).yield,0)/ds.length).toFixed(1):0;}
+function toUSD(ghsK){return ghsK>0?+(ghsK/USD_RATE).toFixed(1):0;}
+function dsc(id){
+  const d=DEALS.find(x=>x.id===id);if(!d)return{p:3,r:2,f:3,rel:3,ret:2};
+  const m={active:{p:4,r:4,f:4,rel:4,ret:4},proposal:{p:4,r:3,f:4,rel:3,ret:3},assess:{p:3,r:2,f:3,rel:3,ret:3},stale:{p:2,r:1,f:2,rel:1,ret:1},closed:{p:1,r:1,f:1,rel:1,ret:1}};
+  const base={...m[d.stageKey]||{p:3,r:2,f:3,rel:3,ret:2}};
+  // Data-completeness bonuses — richer deals score higher within same stage
+  if(d.stageKey!=='closed'&&d.stageKey!=='stale'){
+    if(d.opportunity&&d.opportunity.length>20) base.p=Math.min(5,base.p+0.5);
+    if(d.nextAction&&d.nextAction.length>5)    base.r=Math.min(5,base.r+0.5);
+    if(d.measure&&d.measure.length>5)          base.r=Math.min(5,base.r+0.3);
+    if(d.structure&&d.structure.length>3)      base.f=Math.min(5,base.f+0.4);
+    if(d.contact&&d.contact!==d.client&&d.contact.length>2) base.rel=Math.min(5,base.rel+0.3);
+    if(d.capReq>0)                             base.ret=Math.min(5,base.ret+0.3);
+    if(d.notes&&d.notes.length>5)              base.p=Math.min(5,base.p+0.2);
+  }
+  const fv=gfin(id);if(fv.yield>0){const y=fv.yield;base.ret=y>=20?5:y>=15?4:y>=10?3:y>=5?2:1;}
+  return base;
+}
+// Staleness tracking — store first-seen timestamp per deal (keyed by client+stage)
+function trackSeen(deals){
+  const key='twg_seen';const seen=JSON.parse(localStorage.getItem(key)||'{}');
+  const now=Date.now();let ch=false;
+  deals.forEach(d=>{const k=(d.client||'x').slice(0,25)+'|'+d.stageKey;if(!seen[k]){seen[k]=now;ch=true;}d._firstSeen=seen[k];});
+  if(ch)localStorage.setItem(key,JSON.stringify(seen));
+}
+function dealAge(d){if(!d||!d._firstSeen)return null;return Math.floor((Date.now()-d._firstSeen)/86400000);}
+function dataComp(d){
+  const checks=[d.opportunity?.length>20,d.nextAction?.length>5,d.measure?.length>5,d.structure?.length>3,d.contact&&d.contact!==d.client,d.capReq>0,d.notes?.length>5,!!d.location];
+  return checks.filter(Boolean).length/checks.length;
+}
+function staleFlag(d){
+  if(!['assess','active','proposal'].includes(d.stageKey))return'';
+  const hasNext=d.nextAction&&d.nextAction.trim().length>5;
+  const age=dealAge(d);
+  if(!hasNext)return`<div class="sflg sflg-warn">⚠ No next action defined</div>`;
+  if(age!==null&&age>45)return`<div class="sflg sflg-old">⏰ ${age}d in pipeline — check status</div>`;
+  if(age!==null&&age>14)return`<div class="sflg sflg-aged">📅 ${age}d since tracked</div>`;
+  return'';
+}
+function gsc(id){return scores[id]||dsc(id);}
+function tsc(id){const s=gsc(id);return+((s.p*.30+s.r*.20+s.f*.20+s.rel*.15+(s.ret||2)*.15)).toFixed(1);}
+function sc(v){return v>=4?'var(--gr)':v>=3?'var(--am)':'var(--rd)';}
+function sl(v){return v>=4?'Strong':v>=3?'Moderate':'Weak';}
+function hz(id){const t=tsc(id);const d=DEALS.find(x=>x.id===id);if(!d)return'h3';if((d.stageKey==='active'||d.stageKey==='proposal')&&t>=3.5)return'h1';if(d.stageKey==='assess'&&t>=2.5)return'h2';return'h3';}
+function quad(id){const s=gsc(id);const sv=(s.p+s.f)/2,er=(s.r+s.rel)/2;if(sv>=3&&er>=3)return{l:'Accelerate',cls:'spgr'};if(sv>=3&&er<3)return{l:'Invest & Develop',cls:'spam'};if(sv<3&&er>=3)return{l:'Quick Wins',cls:'spbl'};return{l:'Review / Exit',cls:'sprd'};}
+function avg(){return DEALS.length?+(DEALS.reduce((a,d)=>a+tsc(d.id),0)/DEALS.length).toFixed(1):0;}
+function verdict(id){
+  const d=DEALS.find(x=>x.id===id);if(!d)return{l:'Unknown',cls:'spgy',col:'var(--tx3)',rec:'No data.'};
+  const t=tsc(id);const sk=d.stageKey;
+  if(sk==='closed'||sk==='stale'){
+    if(t<2)return{l:'Drop',cls:'sprd',col:'var(--rd)',rec:'Weak signals and inactive. Formally close unless conditions change.'};
+    return{l:'Reactivate?',cls:'spgy',col:'var(--tx2)',rec:'Deal stalled. Requires direct outreach or a decision to formally close.'};
+  }
+  if(t>=3.8)return{l:'Pursue Now',cls:'spgr',col:'var(--gr)',rec:'Strong across all dimensions. Accelerate to next stage — delay costs momentum.'};
+  if(t>=3.0)return{l:'Develop',cls:'spam',col:'var(--am)',rec:'Good potential. Shore up execution readiness before committing capital.'};
+  if(t>=2.0)return{l:'Hold',cls:'spbl',col:'var(--bl)',rec:'Mixed signals. Gather more data — do not allocate capital yet.'};
+  return{l:'Review',cls:'sprd',col:'var(--rd)',rec:'Weak deal thesis. Revisit fundamentals or consider dropping.'};
+}
+function cyc(id,dim){sn2();if(!scores[id])scores[id]={...gsc(id)};scores[id][dim]=(scores[id][dim]%5)+1;render();}
+function sn2(){document.querySelectorAll('[data-nid]').forEach(el=>{notes[+el.dataset.nid]=el.value;});}
+
+function prow(l){const r=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(ch==='"')q=!q;else if(ch===','&&!q){r.push(c);c='';}else c+=ch;}r.push(c);return r;}
+function pcsv(t){const ls=t.split(/\r?\n/);const hd=prow(ls[0]).map(h=>h.trim().toLowerCase().replace(/['"]/g,'').trim());return ls.slice(1).filter(l=>l.trim()).map(l=>{const cols=prow(l);const o={};hd.forEach((h,i)=>{o[h]=(cols[i]||'').trim();});return o;});}
+function ist(r){const st=(r.stage||r.status||'').toLowerCase();const na=(r['next action']||'').toLowerCase();if(st.includes('unresponsive')||na.includes("won't be"))return{key:'stale',label:st||'Stale',pill:'sprd',card:'clr'};if(st.includes('not proceeding')||st.includes('closed'))return{key:'closed',label:st||'Not Proceeding',pill:'spgy',card:'clgy'};if(st.includes('active')||st.includes('managed'))return{key:'active',label:st||'Active',pill:'spgr',card:'clg'};if(st.includes('proposal')||st.includes('sent'))return{key:'proposal',label:st||'Proposal Sent',pill:'spbl',card:'clb'};if(st)return{key:'assess',label:st,pill:'spam',card:'clam'};return{key:'assess',label:'In Progress',pill:'spam',card:'clam'};}
+function mrows(rows){return rows.filter(r=>(r.client||r.property||r.name||'').trim()).map((r,i)=>{const s=ist({...r,'next action':r['next action']||r['next steps']||''});return{id:i+1,client:r.client||r.property||r.name||`Deal ${i+1}`,contact:r['contact details']||r.contact||'',location:r.location||r.address||'',opportunity:r.opportunity||r.description||'',structure:r['deal structure']||r.structure||'',stageKey:s.key,stageLabel:s.label,stagePill:s.pill,cardCls:s.card,nextAction:r['next action']||r['next steps']||'',measure:r.measure||r.milestones||'',notes:r['internal notes']||r.notes||'',capReq:+(r['capital required']||r['capital (ghs k)']||r['capReq']||r['cap req']||0),revMo:+(r['monthly revenue']||r['revenue (ghs k)']||r['revMo']||r['monthly rev']||0),yield:+(r['yield']||r['gross yield']||0),roi:+(r['roi']||r['net roi']||0),payback:+(r['payback']||r['payback months']||0)};}); }
+
+async function loadSheet(url){
+  url=url||S.csvUrl;
+  // Show sample data immediately so the app is never blank
+  DEALS=FALLBACK;trackSeen(DEALS);S.loadErr=false;S.synced=false;
+  S.msgs=[{role:'bot',text:'Loading live sheet in background…\n\nYou can start using the app now with sample data.'}];
+  render();
+  for(const pf of PROXIES){
+    try{
+      const r=await fetch(pf(url),{signal:AbortSignal.timeout(4000)});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      const t=await r.text();
+      if(!t||t.trim().length<10)throw new Error('Empty');
+      const rows=pcsv(t);const live=mrows(rows);
+      if(live.length===0)throw new Error('No rows');
+      DEALS=live;trackSeen(DEALS);S.synced=true;S.loadErr=false;S.csvUrl=url;
+      S.msgs=[{role:'bot',text:`✓ Live sheet connected — ${DEALS.length} deal${DEALS.length!==1?'s':''} loaded.\n\nTry asking: "Which deals need urgent attention?" or click any deal card for full detail.`}];
+      render();return;
+    }catch(e){continue;}
+  }
+  S.loadErr=true;DEALS=FALLBACK;
+  S.msgs=[{role:'bot',text:'⚠ Could not reach the live sheet — showing sample data.\n\nTo connect: click Sync Sheet and paste your published CSV URL.\n\nIn Google Sheets: File → Share → Publish to web → CSV → copy link.'}];
+  render();
+}
+
+function filt(){if(S.filter==='active')return DEALS.filter(d=>['assess','active','proposal'].includes(d.stageKey));if(S.filter==='stale')return DEALS.filter(d=>['stale','closed'].includes(d.stageKey));if(S.filter==='priority')return DEALS.filter(d=>['Pursue Now','Develop'].includes(verdict(d.id).l)).sort((a,b)=>tsc(b.id)-tsc(a.id));return DEALS;}
+function ctx(){return DEALS.map(d=>{const s=gsc(d.id);const n=notes[d.id]!==undefined?notes[d.id]:(d.notes||'');const fv=gfin(d.id);const finStr=fv.capReq>0?`Capital Required: GHS ${fv.capReq}k ($${toUSD(fv.capReq)}k USD) | Monthly Revenue: GHS ${fv.revMo}k ($${toUSD(fv.revMo)}k USD) | Annual Revenue: GHS ${fv.annRev}k ($${toUSD(fv.annRev)}k USD) | Gross Yield: ${fv.yield}% | Net ROI: ${fv.roi}% | Payback: ${fv.payback} months`:'Financials: Not yet entered';return `Deal: ${d.client} | Contact: ${d.contact} | Location: ${d.location}\nOpportunity: ${d.opportunity}\nStructure: ${d.structure} | Stage: ${d.stageLabel}\nNext Action: ${d.nextAction} | Milestones: ${d.measure||'—'}\nScores — Potential:${s.p}/5 Readiness:${s.r}/5 Fit:${s.f}/5 Relationship:${s.rel}/5 Returns:${s.ret||2}/5 | Composite:${tsc(d.id)}/5\n${finStr}\nNotes: ${n||'—'}`;}).join('\n\n');}
+
+async function sendMsg(txt){
+  if(!txt.trim()||S.botLoad)return;sn2();
+  S.msgs.push({role:'user',text:txt});S.botLoad=true;render();
+  const sel=S.sel?DEALS.find(d=>d.id===S.sel):null;
+  const foc=sel?`Currently viewing the "${sel.client}" deal. `:'';
+  try{
+    if(!getKey()){S.msgs.push({role:'bot',text:'No API key set. Click the ⚙ API Key button in the header to add your Anthropic key.'});S.botLoad=false;render();return;}
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-5-20250929',max_tokens:1000,
+        system:`You are the TWG Deal Bot — senior investment analyst for The Wawa Group (TWG), a property management and development company in Ghana. You reason like a Ghana-specialised McKinsey partner with deep knowledge of West African real estate investment.
+
+${foc}
+
+━━ COMPANY CONTEXT ━━
+TWG structures deals as: Long Lease + Redevelopment | Design-Build-Manage (DBM) | Management Contract | JV equity. Core markets: Accra (East Legon, Cantonments, Osu, Airport Residential, Labone, Ridge, Nyaniba, South La), Greater Accra, coastal resorts (Volta, Western Region, Greater Accra coast).
+
+━━ GHANA MARKET BENCHMARKS ━━
+• Gross yield targets: Residential 12–18% | Short-let/Airbnb 22–35% | Hotel/Resort 15–25% | Mixed-use 14–20%
+• Short-let Accra rates: Prime (East Legon/Cantonments) $120–250/night | Mid-market $60–110/night; Occupancy 60–75%
+• Construction costs: GHS 5,500–9,500/m² quality finish; budget 25% contingency
+• Advance rent culture: 1–2 year lump-sum upfront — critical for cash flow modelling
+• Inflation: ~25% (2025); GHS has lost ~55% vs USD over 5 years — USD-denominated revenue preferred
+• Bank lending rates: GHS 28–33% | USD loans 8–13% | Typical LTV 60–70%
+• Land: Freehold > Leasehold > Customary/Allodial. Title risk is the #1 deal-killer in Ghana.
+• EPA permit required for: beach/lagoon-adjacent, wetlands, forest buffer zones
+• GIPC threshold: Foreign investors need $500k min equity for real estate JVs
+
+━━ GLOBAL INVESTMENT METRICS (calculate where data allows) ━━
+• IRR hurdle: 18–22% for Ghana EM risk premium | 14–18% for dollar-denominated deals
+• NPV: Discount at 20% GHS / 13% USD; positive NPV = viable
+• Cap Rate (NOI ÷ Value): 10–15% target for Ghana prime; <8% = overpriced
+• DSCR (NOI ÷ Debt Service): Minimum 1.30x for bank financing; >1.50x = comfortable
+• Gross vs Net Yield: Operating costs typically 30–45% of gross revenue (management fee 10–15%, maintenance 8–12%, vacancy 10–15%, insurance/rates 5–8%)
+• Cash-on-Cash Return: Target 14–20% on equity deployed in Year 1
+• Equity Multiple: Target 1.8–2.5x over 5–7 year hold
+• Payback period: <6 years residential | 6–10 years resort/hotel | <4 years short-let
+• Risk-adjusted return: Add 300–500bps premium for title risk; 200–300bps for FX mismatch
+
+━━ DEAL-SPECIFIC RED FLAGS ━━
+• Land title not confirmed → hard stop
+• Revenue in GHS against USD debt → FX mismatch risk
+• Occupancy assumptions >75% → flag as aggressive
+• Single revenue stream (one tenant) → concentration risk
+• No EPA clearance on coastal/wetland site → permit risk
+• Client unresponsive >30 days → stale, needs formal decision
+• Capital >GHS 500k with no financial model → fiduciary gap
+
+━━ PIPELINE ━━
+${ctx()}
+
+━━ RESPONSE RULES ━━
+- Be razor-sharp. Name the deal, cite the number, give the implication.
+- Quantify risk: "If occupancy falls to 55%, net yield drops to 8.4% — below the 12% hurdle."
+- Always close with one concrete next action + owner + deadline.
+- Use McKinsey language: prioritisation, risk-adjusted return, portfolio balance, MECE.
+- Under 250 words for conversational questions. Full analysis only when explicitly asked.`,
+        messages:S.msgs.slice(-14).map(m=>(({role:m.role==='user'?'user':'assistant',content:m.text})))})
+    });
+    const data=await r.json();
+    S.msgs.push({role:'bot',text:data.content?.[0]?.text||'Error getting response.'});
+  }catch(e){S.msgs.push({role:'bot',text:'Connection error. Please try again.'});}
+  S.botLoad=false;render();
+  setTimeout(()=>{const m=document.getElementById('msgs');if(m)m.scrollTop=m.scrollHeight;},60);
+}
+
+function mdHtml(t){
+  return t
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/━+\s*(\d+\.\s*[^\n━]+?)\s*━+/g,'<h3 style="color:var(--gd);font-size:14px;font-weight:700;margin:18px 0 7px;font-family:\'Work Sans\',sans-serif;letter-spacing:.3px">$1</h3>')
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g,'<em>$1</em>')
+    .replace(/^(#{1,3})\s+(.+)$/gm,(_,h,t)=>`<h${h.length+1} style="color:var(--gd2);font-family:'Work Sans',sans-serif;margin:14px 0 5px">${t}</h${h.length+1}>`)
+    .replace(/^[-•]\s+(.+)$/gm,'<li style="margin:3px 0;padding-left:4px">$1</li>')
+    .replace(/(<li[^>]*>.*<\/li>\n?)+/g,'<ul style="margin:6px 0 10px 16px;list-style:disc">$&</ul>')
+    .replace(/\n{2,}/g,'</p><p style="margin:0 0 8px">')
+    .replace(/^/,'<p style="margin:0 0 8px">').replace(/$/,'</p>');
+}
+async function genReport(){
+  if(!getKey()){reportTxt='⚙ No API key set. Click the API Key button in the header to activate the report.';S.reportLoading=false;render();return;}
+  S.reportLoading=true;reportTxt=null;render();
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-5-20250929',max_tokens:2500,
+        messages:[{role:'user',content:`Generate a Ghana investment-grade Weekly Pipeline Briefing for The Wawa Group (TWG). You are a senior McKinsey partner specialising in West African real estate. Apply Ghana market benchmarks and global investment metrics throughout.
+
+PORTFOLIO SNAPSHOT:
+${DEALS.length} total deals | Active pipeline: ${DEALS.filter(d=>['assess','active','proposal'].includes(d.stageKey)).length} | At-risk: ${DEALS.filter(d=>['stale','closed'].includes(d.stageKey)).length}
+Total Capital Required: GHS ${totCap()}k ($${toUSD(totCap())}k USD) | Projected Annual Revenue: GHS ${totAnnRev()}k ($${toUSD(totAnnRev())}k USD) | Portfolio Avg Gross Yield: ${avgYield()}% | Exchange Rate: ${USD_RATE} GHS/USD
+
+GHANA BENCHMARKS TO APPLY:
+• Yield hurdle: 12% gross minimum (25% inflation environment)
+• IRR hurdle: 18–22% for GHS deals | 14–18% for USD deals
+• Cap Rate target: 10–15% | DSCR minimum: 1.30x
+• Short-let prime Accra: $120–250/night | 60–75% occupancy
+• Construction contingency: 25% on all cost estimates
+• Net yield = Gross yield × 0.60 (after ops costs of ~40%)
+• Equity multiple target: 1.8–2.5× over 5–7 years
+
+FULL DEAL DATA:
+${ctx()}
+
+REQUIRED SECTIONS (use EXACT headers below):
+
+━━━ 1. EXECUTIVE SUMMARY ━━━
+Three MECE bullets: (a) pipeline health vs Ghana market benchmarks, (b) lead opportunity with projected IRR/yield, (c) greatest risk with quantified downside. Max 70 words.
+
+━━━ 2. PIPELINE HEALTH RAG SCORECARD ━━━
+RAG status (🟢🟡🔴) for five dimensions. One metric + one sentence each:
+• Pipeline Velocity (stage conversion rate)
+• Deal Quality (avg score vs 3.5/5 target)
+• Return Potential (yield vs 12% hurdle)
+• Execution Readiness (% deals with next action defined)
+• Capital Efficiency (projected revenue per GHS k deployed)
+
+━━━ 3. INVESTMENT-RANKED OPPORTUNITY MATRIX ━━━
+Rank ALL active deals by estimated IRR/yield potential. For each: Deal | Structure | Est. Gross Yield | Risk Tier (Low/Med/High) | Recommended Action. Calculate yields where financial data exists; estimate from deal type and stage for others.
+
+━━━ 4. PRIORITY ACTIONS — THIS WEEK ━━━
+Top 5 ranked actions with financial logic. Format: Deal | Action | Investment Rationale | Owner | Deadline.
+
+━━━ 5. AT-RISK DEAL DIAGNOSIS ━━━
+For each stale/closed deal: Root Cause | Financial Impact of Continued Inaction | Specific Recovery Intervention with 30-day trigger.
+
+━━━ 6. CAPITAL DEPLOYMENT ANALYSIS ━━━
+Total capital required vs available pipeline revenue. Identify: (a) best capital efficiency deal (revenue/GHS deployed), (b) any deals where capital at risk outweighs return potential (flag for exit), (c) recommended capital sequencing — which 2-3 deals to fund first and why.
+
+━━━ 7. STRATEGIC PORTFOLIO POSITIONING ━━━
+BCG quadrant analysis (Accelerate / Invest & Develop / Quick Wins / Review & Exit). Then identify any portfolio concentration risks (geography, deal type, single client) and one diversification recommendation.
+
+━━━ 8. GHANA MARKET INTELLIGENCE NOTE ━━━
+One paragraph: relevant market condition affecting this pipeline right now (GHS/USD trend, short-let market, competition in target neighbourhoods, construction cost pressures). Tie to a specific deal recommendation.
+
+━━━ 9. SMART GOALS FOR THIS WEEK ━━━
+Three SMART goals with named owner and measurable KPI. Include at least one financial milestone.
+
+Tone: senior investment committee briefing for the TWG MD. Sharp, named, specific. Reference deals by name. Cite numbers with Ghana and USD equivalents. 850–1,050 words total.`}]})
+    });
+    const data=await r.json();
+    const raw=data.content?.[0]?.text||'';
+    if(!raw&&data.error){reportTxt='API error: '+data.error.message;}
+    else{reportTxt=mdHtml(raw)||'Error generating report.';}
+  }catch(e){reportTxt=mdHtml('**Error:** '+e.message+'\n\nCheck your internet connection and API key.');}
+  S.reportLoading=false;render();
+  setTimeout(()=>{const el=document.getElementById('rmark');if(el)el.scrollIntoView({behavior:'smooth'});},100);
+}
+
+function onDS(e,id){dragId=id;setTimeout(()=>{const el=document.getElementById('kc'+id);if(el)el.classList.add('drg');},0);}
+function onDE(id){const el=document.getElementById('kc'+id);if(el)el.classList.remove('drg');}
+function onDrop(e,sk){e.preventDefault();document.querySelectorAll('.kcb').forEach(el=>el.classList.remove('dov'));if(dragId!=null){mv(dragId,sk);dragId=null;}}
+function mv(id,sk){sn2();const d=DEALS.find(x=>x.id===id);const stg=STAGES.find(s=>s.key===sk);if(d&&stg){d.stageKey=sk;d.stageLabel=stg.label;d.stagePill=stg.pill;d.cardCls=stg.card;}render();}
+
+function addDeal(){
+  sn2();const g=id=>document.getElementById(id);
+  const client=g('nd-client').value.trim();if(!client){alert('Client name required.');return;}
+  const sk=g('nd-stage').value;const stg=STAGES.find(s=>s.key===sk)||STAGES[0];
+  DEALS.push({id:++nextId,client,contact:g('nd-contact').value.trim(),location:g('nd-location').value.trim(),opportunity:g('nd-opp').value.trim(),structure:g('nd-structure').value.trim(),stageKey:stg.key,stageLabel:stg.label,stagePill:stg.pill,cardCls:stg.card,nextAction:g('nd-next').value.trim(),measure:'',notes:'',capReq:+(g('nd-cap').value)||0,revMo:+(g('nd-rev').value)||0});
+  S.showModal=false;S.sel=nextId;render();
+}
+
+function logoHTML(h,dark){
+  if(dark)return`<img src="${LOGO_SRC}" alt="wawa." style="height:${h}px;mix-blend-mode:multiply;filter:sepia(1) saturate(0.6) brightness(0.55);display:block">`;
+  return`<img src="${LOGO_SRC}" alt="wawa." style="height:${h}px;mix-blend-mode:screen;display:block">`;
+}
+
+function chatH(){
+  return `<div class="chat">
+  <div class="chd"><div class="bdot"></div><div class="cht">TWG Deal Bot</div><span style="font-size:8px;color:var(--tx3);margin-left:auto;font-family:'Work Sans',sans-serif">Powered by Claude AI</span></div>
+  <div class="msgs" id="msgs">
+    ${S.msgs.map(m=>`<div class="msg ${m.role}"><div class="mav ${m.role}">${m.role==='bot'?'W':'U'}</div><div class="mb ${m.role}">${m.text}</div></div>`).join('')}
+    ${S.botLoad?`<div class="msg bot"><div class="mav bot">W</div><div class="mb bot tk">Analysing pipeline…</div></div>`:''}
+  </div>
+  <div class="cir">
+    <input class="ci" id="ci" placeholder="Ask about deals, risks, strategy, next steps…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();const v=this.value.trim();if(v){sendMsg(v);this.value=''}}">
+    <button class="csnd" onclick="const i=document.getElementById('ci');const v=i.value.trim();if(v){sendMsg(v);i.value=''}" ${S.botLoad?'disabled':''}>Send</button>
+  </div>
+  </div>`;
+}
+
+function detH(){
+  if(!S.sel)return`<div class="demp"><div style="font-size:44px;opacity:.12;margin-bottom:16px;line-height:1">◈</div><p style="font-size:16px;font-weight:600;color:var(--tx2);font-family:'Work Sans',sans-serif;margin-bottom:8px">Select a deal</p><p style="font-size:13px;color:var(--tx3);font-family:'Work Sans',sans-serif;max-width:220px;line-height:1.6">Tap any deal in the pipeline to review scores, financials, and AI analysis.</p></div>`;
+  const d=DEALS.find(x=>x.id===S.sel);if(!d)return'';
+  const s=gsc(d.id);const ts=tsc(d.id);const nv=notes[d.id]!==undefined?notes[d.id]:(d.notes||'');
+  const dims=[{k:'p',l:'Financial Potential',v:s.p},{k:'r',l:'Exec. Readiness',v:s.r},{k:'f',l:'Strategic Fit',v:s.f},{k:'rel',l:'Relationship',v:s.rel},{k:'ret',l:'Returns Strength',v:s.ret||2}];
+  const fv=gfin(d.id);
+  const q=quad(d.id);const h=hz(d.id);const hm={h1:{cls:'h1t',l:'H1 — Act Now'},h2:{cls:'h2t',l:'H2 — Develop'},h3:{cls:'h3t',l:'H3 — Long-term'}};
+  const vr=verdict(d.id);
+  const esc=t=>t.replace(/'/g,"\\'");
+  return `
+  <div class="dhdr">
+    <div><div class="dname">${d.client}</div>${d.contact&&d.contact!==d.client?`<div style="font-size:11px;color:var(--tx2);margin-top:3px;font-family:'Work Sans',sans-serif">Contact: ${d.contact}</div>`:''}</div>
+    <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+      <span class="sp ${d.stagePill}" style="padding:3px 9px;font-size:9px">${d.stageLabel}</span>
+      <span class="htag ${hm[h].cls}">${hm[h].l}</span>
+      <span class="sp ${q.cls}" style="font-size:7px">${q.l}</span>
+    </div>
+  </div>
+  <div class="vbanner" style="background:${vr.col}10;border:1px solid ${vr.col}30">
+    <div class="vbanner-score">
+      <div style="font-size:24px;font-weight:700;color:${sc(ts)};font-family:'Work Sans',sans-serif;line-height:1">${ts}</div>
+      <div style="font-size:9px;color:var(--tx3);font-family:'Work Sans',sans-serif">/5 · ${sl(ts)}</div>
+    </div>
+    <div class="vbanner-body">
+      <div class="vbanner-title"><span class="vchip" style="background:${vr.col}22;color:${vr.col};border:1px solid ${vr.col}40;margin-right:7px;font-size:10px">${vr.l}</span>TWG Recommendation</div>
+      <div class="vbanner-rec">${vr.rec}</div>
+    </div>
+  </div>
+  <div class="dgrid">
+    ${d.location?`<div class="df"><div class="dfl">Location</div><div class="dfv">${d.location}</div></div>`:''}
+    ${d.structure?`<div class="df"><div class="dfl">Deal Structure</div><div class="dfv">${d.structure}</div></div>`:''}
+    ${d.opportunity?`<div class="df full"><div class="dfl">Opportunity</div><div class="dfv">${d.opportunity}</div></div>`:''}
+    ${d.nextAction?`<div class="df full"><div class="dfl">Next Action</div><div class="dfv" style="color:var(--gd)">${d.nextAction}</div></div>`:''}
+    ${d.measure?`<div class="df full"><div class="dfl">Milestones</div><div class="dfv">${d.measure}</div></div>`:''}
+  </div>
+  <div class="scsec">
+    <div class="sctop" style="margin-bottom:10px">
+      <span class="sctitle">Deal Scorecard</span>
+      <span style="font-size:9px;color:var(--tx3);font-family:'Work Sans',sans-serif">Click any bar to adjust score</span>
+    </div>
+    ${dims.map(dim=>`
+    <div class="sbar-row">
+      <div class="sbar-lbl">${dim.l}</div>
+      <div class="sbar-track" onclick="cyc(${d.id},'${dim.k}')" title="Click to cycle 1–5">
+        <div class="sbar-fill" style="width:${dim.v*20}%;background:${sc(dim.v)}28;color:${sc(dim.v)}">${dim.v}</div>
+      </div>
+      <div class="sbar-val" style="color:${sc(dim.v)}">${['','Very Low','Low','Moderate','High','Very High'][Math.round(dim.v)]||''}</div>
+    </div>`).join('')}
+  </div>
+  <div class="ntsec">
+    <div class="dfl">Internal Notes <span style="color:var(--tx3);font-weight:400;text-transform:none;letter-spacing:0">(auto-saved)</span></div>
+    <textarea class="ntarea" data-nid="${d.id}" oninput="notes[${d.id}]=this.value" placeholder="Add deal context, observations, private notes…">${nv}</textarea>
+  </div>
+  <div class="scsec" style="margin-bottom:8px">
+    <div class="sctop"><span class="sctitle">Investment & Returns</span>${fv.yield>0?`<span style="font-family:'Work Sans',sans-serif;font-size:13px;color:${fclr(fv.yield)}">${fv.yield}% yield · GHS ${fv.annRev}k / <span style="color:var(--tx2)">$${toUSD(fv.annRev)}k</span> p.a.</span>`:'<span style="font-size:9px;color:var(--tx3)">Enter capital + revenue to unlock</span>'}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:${fv.yield>0?'8px':'0'}">
+      <div><div class="dfl">Capital Required (GHS k)</div><input type="number" class="fin-in" value="${fv.capReq||''}" placeholder="e.g. 150 = GHS 150,000" oninput="sfin(${d.id},'capReq',+this.value||0)">${fv.capReq>0?`<div style="font-size:8px;color:var(--tx3);margin-top:3px;font-family:'Work Sans',sans-serif">≈ $${toUSD(fv.capReq)}k USD at ${USD_RATE} GHS/$</div>`:''}</div>
+      <div><div class="dfl">Monthly Revenue (GHS k)</div><input type="number" class="fin-in" value="${fv.revMo||''}" placeholder="e.g. 20 = GHS 20,000/mo" oninput="sfin(${d.id},'revMo',+this.value||0)">${fv.revMo>0?`<div style="font-size:8px;color:var(--tx3);margin-top:3px;font-family:'Work Sans',sans-serif">≈ $${toUSD(fv.revMo)}k USD / mo</div>`:''}</div>
+    </div>
+    ${fv.yield>0?`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
+      <div class="fin-kpi"><div class="fin-val" style="color:${fclr(fv.yield)}">${fv.yield}%</div><div class="fin-lbl">Gross Yield</div></div>
+      <div class="fin-kpi"><div class="fin-val" style="color:var(--am)">${fv.roi}%</div><div class="fin-lbl">Net ROI Est.</div></div>
+      <div class="fin-kpi"><div class="fin-val" style="color:var(--bl)">${fv.payback}mo</div><div class="fin-lbl">Payback Period</div></div>
+      <div class="fin-kpi"><div class="fin-val" style="color:var(--gd)">GHS ${fv.annRev}k</div><div style="font-size:8px;color:var(--tx3);margin-top:1px;font-family:'Work Sans',sans-serif">$${toUSD(fv.annRev)}k USD</div><div class="fin-lbl">Annual Rev</div></div>
+    </div>`:''}
+  </div>
+  <div style="margin-bottom:6px;font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;font-family:'Work Sans',sans-serif;font-weight:700">Ask the Deal Bot</div>
+  <div class="abns">
+    <button class="ab" onclick="sendMsg('Go/no-go on ${esc(d.client)}? Give IRR estimate, cap rate, payback period, and top 3 reasons for/against using Ghana investment benchmarks.')">📊 Go / No-Go?</button>
+    <button class="ab" onclick="sendMsg('Model the returns for ${esc(d.client)}: estimate gross yield, net yield (after 40% ops costs), IRR, equity multiple, and payback period. Flag if any metric misses TWG hurdle rates. Use Ghana benchmarks.')">💰 Model Returns</button>
+    <button class="ab" onclick="sendMsg('What are the top 3 investment risks in ${esc(d.client)} — include title risk, FX exposure, occupancy sensitivity, and construction risk. Quantify the financial impact of each.')">⚠ Risk Analysis</button>
+    <button class="ab" onclick="sendMsg('What are the 3 most critical next actions on ${esc(d.client)} to protect or unlock deal value? Be specific: who, what, by when, and what financial milestone it unlocks.')">→ Next Actions</button>
+    <button class="ab" onclick="sendMsg('Compare ${esc(d.client)} to the top 3 deals in our pipeline by risk-adjusted return. Where does it rank and why?')">⚖ Benchmark vs Pipeline</button>
+    <button class="ab" onclick="sendMsg('What deal structure (Long Lease, DBM, Management Contract, or JV) maximises TWG margin on ${esc(d.client)}? Model the P&amp;L for the best option.')">🏗 Optimal Structure</button>
+  </div>`;
+}
+
+function rPipeline(){
+  const deals=filt();const ac=avg();
+  const pursue=DEALS.filter(d=>verdict(d.id).l==='Pursue Now').length;
+  const develop=DEALS.filter(d=>verdict(d.id).l==='Develop').length;
+  const atRisk=DEALS.filter(d=>['Drop','Reactivate?','Review'].includes(verdict(d.id).l)).length;
+  return `<div class="pl-wrap">
+  <div class="lp">
+    <div class="ph">
+      <div class="pt">Deal Pipeline</div>
+      <div class="ps">${DEALS.length} deals · ${filt().length} shown · ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div>
+      <div class="sr">
+        <div class="stc" style="border-left:2px solid var(--gr)"><div class="sn" style="color:var(--gr)">${pursue}</div><div class="sl">Pursue Now</div></div>
+        <div class="stc" style="border-left:2px solid var(--am)"><div class="sn" style="color:var(--am)">${develop}</div><div class="sl">Develop</div></div>
+        <div class="stc" style="border-left:2px solid var(--rd)"><div class="sn" style="color:var(--rd)">${atRisk}</div><div class="sl">At Risk</div></div>
+        <div class="stc"><div class="sn" style="color:${sc(ac)}">${ac}</div><div class="sl">Avg Score</div></div>
+      </div>
+    </div>
+    <div class="filt">
+      <button class="fb ${S.filter==='all'?'on':''}" onclick="S.filter='all';render()">All</button>
+      <button class="fb ${S.filter==='active'?'on':''}" onclick="S.filter='active';render()">Active</button>
+      <button class="fb ${S.filter==='stale'?'on':''}" onclick="S.filter='stale';render()">Stale</button>
+      <button class="fb ${S.filter==='priority'?'on':''}" onclick="S.filter='priority';render()" style="border-color:rgba(82,183,136,.3);color:${S.filter==='priority'?'var(--gr)':'var(--gr)'}">⬆ Priority</button>
+    </div>
+    <div class="dl">
+      ${deals.map(d=>{const vr=verdict(d.id);const ts=tsc(d.id);return `
+      <div class="dc ${d.cardCls} ${S.sel===d.id?'sel':''}" onclick="S.sel=${d.id};sn2();render()">
+        <div class="dct">
+          <div style="flex:1;min-width:0"><div class="dcn">${d.client}</div>${d.contact&&d.contact!==d.client?`<div class="dcc">${d.contact}</div>`:''}</div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0">
+            <span class="sp ${d.stagePill}">${d.stageLabel}</span>
+            <span class="vchip" style="background:${vr.col}18;color:${vr.col};border:1px solid ${vr.col}35">${vr.l}</span>
+          </div>
+        </div>
+        ${d.location?`<div class="dcl">📍 ${d.location}</div>`:''}
+        ${d.nextAction?`<div class="dcnx">→ ${d.nextAction.substring(0,85)}${d.nextAction.length>85?'…':''}</div>`:''}
+        <div class="score-badge"><span class="score-num" style="color:${sc(ts)}">${ts}</span><span style="font-size:9px;color:var(--tx3);font-family:'Work Sans',sans-serif">/5</span><div class="score-bar-mini"><div class="score-bar-fill" style="width:${ts/5*100}%;background:${sc(ts)}"></div></div><span style="font-size:9px;color:var(--tx3);margin-left:3px;font-family:'Work Sans',sans-serif">${sl(ts)}</span></div>
+        ${staleFlag(d)}
+        <div class="comp-bar"><div class="comp-fill" style="width:${dataComp(d)*100}%;background:${sc(ts)}40"></div></div>
+      </div>`;}  ).join('')}
+    </div>
+  </div>
+  <div class="rp"><div class="da">${detH()}</div>${chatH()}</div>
+  </div>`;
+}
+
+function rKanban(){
+  return `<div class="view">
+  <div class="kb-wrap">
+    ${STAGES.map(stg=>{const ds=DEALS.filter(d=>d.stageKey===stg.key);return `
+    <div class="kc">
+      <div class="kch"><span class="kct" style="color:${stg.color}">${stg.label}</span><span class="kcn">${ds.length}</span></div>
+      <div class="kcb" id="kbcol-${stg.key}"
+        ondragover="event.preventDefault();this.classList.add('dov')"
+        ondragleave="this.classList.remove('dov')"
+        ondrop="onDrop(event,'${stg.key}')">
+        ${ds.length===0?`<div class="kempty">No deals<br>Drag cards here</div>`:''}
+        ${ds.map(d=>{const s=gsc(d.id);const ts=tsc(d.id);return `
+        <div class="kcard" id="kc${d.id}" draggable="true" ondragstart="onDS(event,${d.id})" ondragend="onDE(${d.id})">
+          <div class="kcna">${d.client}</div>
+          ${d.contact?`<div class="kcco">${d.contact}</div>`:''}
+          ${d.location?`<div class="kclo">📍 ${d.location}</div>`:''}
+          ${d.structure?`<div class="kcst">⟳ ${d.structure}</div>`:''}
+          <div class="kcscore">
+            ${[{v:s.p,t:'Potential'},{v:s.r,t:'Readiness'},{v:s.f,t:'Fit'},{v:s.rel,t:'Relationship'}].map(x=>`<div class="ksd" style="background:${sc(x.v)}" title="${x.t}: ${x.v}/5"></div>`).join('')}
+            <span style="font-size:8px;color:${sc(ts)};margin-left:3px">${ts}/5</span>
+          </div>
+          <div class="kmvs">${STAGES.filter(x=>x.key!==stg.key).map(x=>`<button class="kmv" onclick="mv(${d.id},'${x.key}')">→ ${x.label.split('/')[0].trim().substring(0,9)}</button>`).join('')}</div>
+        </div>`;}  ).join('')}
+      </div>
+    </div>`;}).join('')}
+  </div>
+  ${chatH()}
+  </div>`;
+}
+
+function rAnalytics(){
+  const ac=avg();const aclr=sc(ac);
+  const act=DEALS.filter(d=>['assess','active','proposal'].includes(d.stageKey));
+  const stl=DEALS.filter(d=>['stale','closed'].includes(d.stageKey));
+  const h1=DEALS.filter(d=>hz(d.id)==='h1'),h2=DEALS.filter(d=>hz(d.id)==='h2'),h3=DEALS.filter(d=>hz(d.id)==='h3');
+  const W=300,H=220,pad=26;
+  const dots=DEALS.map(d=>{const s=gsc(d.id);const ex=(s.r+s.rel)/2,sv=(s.p+s.f)/2;const x=pad+(ex/5)*(W-2*pad),y=(H-pad)-((sv/5)*(H-2*pad));const c=sc(tsc(d.id));const ab=d.client.replace(/^(the |a |an )/i,'').split(/\s+/).map(w=>w[0]||'').join('').toUpperCase().substring(0,3);return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="14" fill="${c}" opacity=".82"/><text x="${x.toFixed(0)}" y="${(+y+4).toFixed(0)}" font-size="7" fill="#0d1b2a" font-family="Work Sans,sans-serif" text-anchor="middle" font-weight="700">${ab}</text>`;}  ).join('');
+  const fd=[
+    {l:'Assessment',n:DEALS.filter(d=>d.stageKey==='assess').length,c:'var(--am)'},
+    {l:'Proposal Sent',n:DEALS.filter(d=>d.stageKey==='proposal').length,c:'var(--bl)'},
+    {l:'Active / Managed',n:DEALS.filter(d=>d.stageKey==='active').length,c:'var(--gr)'},
+    {l:'Stale / On Hold',n:DEALS.filter(d=>d.stageKey==='stale').length,c:'var(--rd)'},
+    {l:'Not Proceeding',n:DEALS.filter(d=>d.stageKey==='closed').length,c:'var(--tx3)'},
+  ];
+  const mxf=Math.max(...fd.map(f=>f.n),1);
+  return `<div class="view">
+  <div class="an-wrap">
+    <div class="stitle">Pipeline Intelligence — BCG &amp; McKinsey Frameworks</div>
+    <div class="kpir">
+      <div class="kpi"><div class="kpin">${DEALS.length}</div><div class="kpil">Total Deals</div><div class="kpis">${act.length} in active pipeline</div></div>
+      <div class="kpi"><div class="kpin" style="color:${aclr}">${ac}/5</div><div class="kpil">Health Score</div><div class="kpis">${ac>=3.5?'Strong':ac>=2.5?'Moderate':'Needs Attention'}</div></div>
+      <div class="kpi"><div class="kpin" style="color:var(--gr)">${h1.length}</div><div class="kpil">H1 — Act Now</div><div class="kpis">0–3 month horizon</div></div>
+      <div class="kpi"><div class="kpin" style="color:var(--am)">${h2.length}</div><div class="kpil">H2 — Develop</div><div class="kpis">3–12 month horizon</div></div>
+      <div class="kpi"><div class="kpin" style="color:var(--rd)">${stl.length}</div><div class="kpil">At-Risk</div><div class="kpis">Stale or closed</div></div>
+    </div>
+    <div class="agr">
+      <div class="acard">
+        <div class="act">BCG Strategic Priority Matrix</div>
+        <div class="acs">Y = Strategic Value (Potential + Fit) · X = Execution Readiness (Readiness + Relationship)</div>
+        <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">
+          <rect x="0" y="0" width="${W/2}" height="${H/2}" fill="rgba(245,166,35,.07)"/>
+          <rect x="${W/2}" y="0" width="${W/2}" height="${H/2}" fill="rgba(82,183,136,.08)"/>
+          <rect x="0" y="${H/2}" width="${W/2}" height="${H/2}" fill="rgba(224,112,112,.06)"/>
+          <rect x="${W/2}" y="${H/2}" width="${W/2}" height="${H/2}" fill="rgba(91,164,207,.06)"/>
+          <line x1="${W/2}" y1="0" x2="${W/2}" y2="${H}" stroke="rgba(201,168,76,.18)" stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="rgba(201,168,76,.18)" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="5" y="13" font-size="8" fill="rgba(245,166,35,.7)" font-family="Work Sans,sans-serif" font-weight="700">Invest &amp; Develop</text>
+          <text x="${W/2+4}" y="13" font-size="8" fill="rgba(82,183,136,.82)" font-family="Work Sans,sans-serif" font-weight="700">Accelerate</text>
+          <text x="5" y="${H-4}" font-size="8" fill="rgba(224,112,112,.7)" font-family="Work Sans,sans-serif" font-weight="700">Review / Exit</text>
+          <text x="${W/2+4}" y="${H-4}" font-size="8" fill="rgba(91,164,207,.8)" font-family="Work Sans,sans-serif" font-weight="700">Quick Wins</text>
+          <text x="${W/2}" y="${H}" font-size="7" fill="rgba(201,168,76,.35)" font-family="Work Sans,sans-serif" text-anchor="middle">← Low  Execution Readiness  High →</text>
+          ${dots}
+        </svg>
+      </div>
+      <div class="acard">
+        <div class="act">Deal Scorecard Matrix</div>
+        <div class="acs">P=Potential · R=Readiness · F=Fit · Rel=Relationship · Weighted total</div>
+        <table class="stbl">
+          <tr><th>Deal</th><th>P</th><th>R</th><th>F</th><th>Rel</th><th>Total</th><th>Quadrant</th></tr>
+          ${DEALS.map(d=>{const s=gsc(d.id);const ts=tsc(d.id);const q=quad(d.id);return `<tr>
+            <td style="color:var(--tx)">${d.client.substring(0,13)}</td>
+            ${[s.p,s.r,s.f,s.rel].map(v=>`<td><div class="sbw"><div class="sbf" style="width:${v*20}%;background:${sc(v)}"></div></div></td>`).join('')}
+            <td style="color:${sc(ts)};font-weight:700">${ts}</td>
+            <td><span class="sp ${q.cls}" style="font-size:7px">${q.l.substring(0,10)}</span></td>
+          </tr>`;}).join('')}
+        </table>
+      </div>
+    </div>
+    <div class="agr">
+      <div class="acard">
+        <div class="act">McKinsey 3-Horizon Model</div>
+        <div class="acs">Classifies deals by readiness-to-value ratio across delivery time horizons</div>
+        ${[{tag:'H1',cls:'h1t',label:'Act Now (0–3 months)',ds:h1,desc:'High readiness + strong value'},
+           {tag:'H2',cls:'h2t',label:'Develop (3–12 months)',ds:h2,desc:'Assessment — build momentum'},
+           {tag:'H3',cls:'h3t',label:'Long-term (12+ months)',ds:h3,desc:'Low readiness, stale, or complex'}
+        ].map(row=>`<div class="hz-row">
+          <div style="display:flex;align-items:center;gap:6px"><span class="htag ${row.cls}">${row.tag}</span><span style="font-size:10px;font-weight:700;color:var(--tx);font-family:'Work Sans',sans-serif">${row.label}</span><span style="font-size:8px;color:var(--tx3);font-family:'Work Sans',sans-serif">${row.desc}</span></div>
+          <div class="hz-items">${row.ds.length===0?`<div style="font-size:9px;color:var(--tx3);padding:4px;font-family:'Work Sans',sans-serif">No deals</div>`:row.ds.map(d=>`<div class="hz-item"><div style="flex:1;font-size:10px;color:var(--tx);font-family:'Work Sans',sans-serif">${d.client}</div><span class="sp ${d.stagePill}" style="font-size:7px">${d.stageLabel}</span><span style="font-size:10px;color:${sc(tsc(d.id))};font-family:'Work Sans',sans-serif">${tsc(d.id)}/5</span></div>`).join('')}</div>
+        </div>`).join('')}
+      </div>
+      <div class="acard">
+        <div class="act">Pipeline Funnel &amp; BCG Distribution</div>
+        <div class="acs">Stage conversion flow and strategic quadrant spread</div>
+        ${fd.map(f=>`<div class="fr"><div class="flbl">${f.l}</div><div class="fbar"><div class="fbarf" style="width:${Math.max(f.n/mxf*100,f.n>0?10:0)}%;background:${f.c}28;color:${f.c}">${f.n>0?f.n:''}</div></div><div class="fct">${f.n}</div></div>`).join('')}
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--br)">
+          <div style="font-size:7px;color:var(--tx3);margin-bottom:7px;text-transform:uppercase;letter-spacing:.8px;font-family:'Work Sans',sans-serif;font-weight:700">BCG Quadrant Distribution</div>
+          ${['Accelerate','Invest & Develop','Quick Wins','Review / Exit'].map((ql,qi)=>{const cnt=DEALS.filter(d=>quad(d.id).l===ql).length;const cls=['spgr','spam','spbl','sprd'][qi];return `<div style="display:flex;align-items:center;gap:7px;margin-bottom:4px"><span class="sp ${cls}" style="width:100px;text-align:center;font-size:7px">${ql}</span><div style="flex:1;background:rgba(255,255,255,.03);border-radius:2px;height:11px;overflow:hidden;border:1px solid var(--br)"><div style="height:100%;background:rgba(201,168,76,.18);width:${Math.max(cnt/Math.max(DEALS.length,1)*100,cnt>0?8:0)}%"></div></div><span style="font-size:9px;color:var(--tx3);width:14px;text-align:right;font-family:'Work Sans',sans-serif">${cnt}</span></div>`;}).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="agr" style="margin-top:0">
+    <div class="acard" style="grid-column:1/-1">
+      <div class="act">Investment Intelligence — Capital & Returns Overview</div>
+      <div class="acs">Capital deployment, projected yields, and ROI across the active pipeline</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px">
+        <div class="fin-kpi"><div class="fin-val" style="color:var(--gd)">GHS ${totCap()}k</div><div style="font-size:8px;color:var(--tx3);margin-top:1px;font-family:'Work Sans',sans-serif">$${toUSD(totCap())}k USD</div><div class="fin-lbl">Total Capital Required</div></div>
+        <div class="fin-kpi"><div class="fin-val" style="color:var(--gr)">GHS ${totAnnRev()}k</div><div style="font-size:8px;color:var(--tx3);margin-top:1px;font-family:'Work Sans',sans-serif">$${toUSD(totAnnRev())}k USD</div><div class="fin-lbl">Projected Annual Revenue</div></div>
+        <div class="fin-kpi"><div class="fin-val" style="color:${fclr(avgYield())}">${avgYield()}%</div><div class="fin-lbl">Avg Gross Yield</div></div>
+        <div class="fin-kpi"><div class="fin-val" style="color:var(--am)">${avgYield()>0?+(avgYield()*.72).toFixed(1):0}%</div><div class="fin-lbl">Avg Net ROI Est.</div></div>
+      </div>
+      <div style="font-size:8px;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;font-family:'Work Sans',sans-serif;font-weight:700">Deal-by-Deal Returns Breakdown</div>
+      <table class="stbl" style="margin-bottom:0">
+        <tr><th>Deal</th><th>Stage</th><th>Capital (GHS k / USD k)</th><th>Rev/Mo (GHS k / USD k)</th><th>Gross Yield</th><th>Net ROI Est.</th><th>Payback</th><th>Ret. Score</th></tr>
+        ${DEALS.map(d=>{const fv=gfin(d.id);const s=gsc(d.id);return `<tr>
+          <td style="color:var(--tx);font-weight:700">${d.client.substring(0,16)}</td>
+          <td><span class="sp ${d.stagePill}" style="font-size:7px">${d.stageLabel.substring(0,12)}</span></td>
+          <td style="color:var(--gd)">${fv.capReq>0?`<div>GHS ${fv.capReq}k</div><div style="font-size:8px;color:var(--tx3)">$${toUSD(fv.capReq)}k</div>`:'—'}</td>
+          <td style="color:var(--tx2)">${fv.revMo>0?`<div>GHS ${fv.revMo}k</div><div style="font-size:8px;color:var(--tx3)">$${toUSD(fv.revMo)}k</div>`:'—'}</td>
+          <td style="color:${fv.yield>0?fclr(fv.yield):'var(--tx3)'};font-weight:700">${fv.yield>0?fv.yield+'%':'—'}</td>
+          <td style="color:${fv.roi>0?fclr(fv.roi):'var(--tx3)'}">${fv.roi>0?fv.roi+'%':'—'}</td>
+          <td style="color:var(--bl)">${fv.payback>0?fv.payback+'mo':'—'}</td>
+          <td><div class="sbw"><div class="sbf" style="width:${(s.ret||2)*20}%;background:${sc(s.ret||2)}"></div></div></td>
+        </tr>`;}).join('')}
+      </table>
+    </div>
+  </div>
+  </div>
+  ${chatH()}
+  </div>`;
+}
+
+function rReport(){
+  const today=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const ac=avg();const act=DEALS.filter(d=>['assess','active','proposal'].includes(d.stageKey)).length;const stl=DEALS.filter(d=>['stale','closed'].includes(d.stageKey)).length;
+  return `<div class="view">
+  <div class="rep-wrap">
+    <div class="rdoc">
+      <div style="border-bottom:2px solid var(--gd);padding-bottom:14px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:6px">
+          ${logoHTML(26,false)}
+          <span class="sp ${ac>=3.5?'spgr':ac>=2.5?'spam':'sprd'}" style="font-size:9px;padding:4px 10px">${DEALS.length} Deals · Avg ${ac}/5</span>
+        </div>
+        <div class="rdate">Weekly Pipeline Briefing &nbsp;·&nbsp; ${today} &nbsp;·&nbsp; The Wawa Group</div>
+      </div>
+      <div class="rkpis">
+        ${[{n:DEALS.length,l:'Total Deals',c:'var(--gd)',s:''},{n:ac+'/5',l:'Health Score',c:sc(ac),s:''},{n:act,l:'Active',c:'var(--gr)',s:''},{n:stl,l:'At-Risk',c:'var(--rd)',s:''},{n:'GHS '+totCap()+'k',l:'Capital Reqd',c:'var(--am)',s:'$'+toUSD(totCap())+'k USD'},{n:avgYield()+'%',l:'Avg Yield',c:fclr(avgYield()),s:'Net ROI ~'+(+(avgYield()*.72).toFixed(1))+'%'}].map(x=>`<div class="rk"><div class="rkn" style="color:${x.c}">${x.n}</div>${x.s?`<div style="font-size:8px;color:var(--tx3);margin-top:1px;font-family:'Work Sans',sans-serif">${x.s}</div>`:''}<div class="rkl">${x.l}</div></div>`).join('')}
+      </div>
+      ${!reportTxt&&!S.reportLoading?`<div style="text-align:center;padding:30px 0">
+        <div style="font-size:11px;color:var(--tx2);margin-bottom:5px;font-family:'Work Sans',sans-serif">Generate this week's McKinsey-style pipeline briefing</div>
+        <div style="font-size:9px;color:var(--tx3);margin-bottom:18px;max-width:380px;margin-left:auto;margin-right:auto;line-height:1.6;font-family:'Work Sans',sans-serif">Executive Summary · Pipeline Health RAG · Priority Actions · At-Risk Diagnosis · BCG Quadrant Insights · SMART Next Steps</div>
+        <button class="gbtn" onclick="genReport()" style="margin:0 auto"><span>⚡</span>Generate Weekly Report</button>
+      </div>`:''}
+      ${S.reportLoading?`<div style="text-align:center;padding:30px 0;display:flex;flex-direction:column;align-items:center;gap:10px"><div class="lspin"></div><div style="font-size:11px;color:var(--tx3);font-family:'Work Sans',sans-serif">Generating McKinsey-style briefing…</div></div>`:''}
+      ${reportTxt&&!S.reportLoading?`<div style="display:flex;justify-content:flex-end;gap:7px;margin-bottom:14px"><button class="rbtn" onclick="navigator.clipboard.writeText(document.getElementById('rmark').innerText).then(()=>{this.textContent='✓ Copied';setTimeout(()=>this.textContent='⎘ Copy',1500)})">⎘ Copy</button><button class="rbtn" onclick="reportTxt=null;render()">↺ Regenerate</button></div><div class="rmark" id="rmark">${reportTxt}</div>`:''}
+    </div>
+  </div>
+  ${chatH()}
+  </div>`;
+}
+
+function modalH(){
+  if(!S.showModal)return'';
+  if(S.modalMode==='apikey')return `<div class="modal-bg" onclick="if(event.target===this){S.showModal=false;render()}">
+    <div class="modal">
+      <div class="mtitle">Anthropic API Key</div>
+      <div class="mdesc">The Deal Bot uses Claude AI directly from your browser. Your key is stored only in this browser's localStorage — never sent anywhere except Anthropic.<br><br>Get a key at <span class="code">console.anthropic.com → API Keys</span></div>
+      <input class="mi" id="ak-in" type="password" value="${ANTHROPIC_KEY}" placeholder="sk-ant-…" autocomplete="off">
+      <div class="mbtns">
+        <button class="mcancel" onclick="S.showModal=false;render()">Cancel</button>
+        ${ANTHROPIC_KEY?`<button class="mcancel" style="color:var(--rd);border-color:rgba(224,112,112,.3)" onclick="ANTHROPIC_KEY='';localStorage.removeItem('twg_ak');S.showModal=false;render()">Clear Key</button>`:''}
+        <button class="mok" onclick="const v=document.getElementById('ak-in').value.trim();if(v){ANTHROPIC_KEY=v;localStorage.setItem('twg_ak',v);}S.showModal=false;render()">Save Key</button>
+      </div>
+    </div>
+  </div>`;
+  if(S.modalMode==='sync')return `<div class="modal-bg" onclick="if(event.target===this){S.showModal=false;render()}">
+    <div class="modal">
+      <div class="mtitle">Connect Google Sheet</div>
+      <div class="mdesc">Paste your published CSV URL from the Deal Day Tracker spreadsheet.<br><br>In Google Sheets: <span class="code">File → Share → Publish to web → Select sheet → CSV → Copy link</span></div>
+      <input class="mi" id="csv-in" value="${S.csvUrl}" placeholder="https://docs.google.com/spreadsheets/…/pub?output=csv">
+      <div class="mbtns">
+        <button class="mcancel" onclick="S.showModal=false;render()">Cancel</button>
+        <button class="mok" onclick="S.showModal=false;loadSheet(document.getElementById('csv-in').value)">Connect &amp; Load</button>
+      </div>
+    </div>
+  </div>`;
+  return `<div class="modal-bg" onclick="if(event.target===this){S.showModal=false;render()}">
+    <div class="modal" style="width:500px;max-width:95vw">
+      <div class="mtitle">Add New Deal</div>
+      <div class="ndform">
+        <div><div class="fl">Client Name *</div><input class="fi" id="nd-client" placeholder="e.g. Lakeside Villas"></div>
+        <div><div class="fl">Contact Person</div><input class="fi" id="nd-contact" placeholder="e.g. Kwame Mensah"></div>
+        <div><div class="fl">Location</div><input class="fi" id="nd-location" placeholder="e.g. East Legon, Accra"></div>
+        <div><div class="fl">Pipeline Stage</div><select class="fi" id="nd-stage">${STAGES.map(s=>`<option value="${s.key}">${s.label}</option>`).join('')}</select></div>
+        <div class="fif"><div class="fl">Opportunity</div><textarea class="fi" id="nd-opp" style="min-height:55px;resize:vertical" placeholder="Describe the deal opportunity…"></textarea></div>
+        <div class="fif"><div class="fl">Deal Structure</div><input class="fi" id="nd-structure" placeholder="e.g. Design Build Manage"></div>
+        <div class="fif"><div class="fl">Next Action</div><input class="fi" id="nd-next" placeholder="e.g. Send proposal by Friday"></div>
+        <div><div class="fl">Capital Required (GHS k)</div><input class="fi" type="number" id="nd-cap" placeholder="e.g. 150 = GHS 150k"></div>
+        <div><div class="fl">Monthly Revenue (GHS k)</div><input class="fi" type="number" id="nd-rev" placeholder="e.g. 20 = GHS 20k/mo"></div>
+      </div>
+      <div class="mbtns">
+        <button class="mcancel" onclick="S.showModal=false;render()">Cancel</button>
+        <button class="mok" onclick="addDeal()">Add to Pipeline</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render(){
+  const badge=S.loadErr?`<span class="badge ber">● Sheet Error</span>`:S.synced?`<span class="badge blv">● Live · ${DEALS.length} deals</span>`:`<span class="badge bld">● Connecting…</span>`;
+  const views=['pipeline','kanban','analytics','report'];const labels=['Pipeline','Kanban','Analytics','Report'];
+  document.getElementById('app').innerHTML=`
+  ${modalH()}
+  <div class="hdr">
+    <div class="logo">
+      ${logoHTML(30,false)}
+      <div class="logo-divider"></div>
+      <div class="logo-sub">Deal Intelligence Platform</div>
+    </div>
+    <div class="tabs">${views.map((v,i)=>`<button class="tab ${S.view===v?'on':''}" onclick="sn2();S.view='${v}';render()">${labels[i]}</button>`).join('')}</div>
+    <div class="hdr-right">${badge}<div style="display:flex;align-items:center;gap:5px;background:var(--nv3);border:1px solid var(--br);border-radius:4px;padding:4px 8px"><span style="font-size:8px;color:var(--tx3);font-family:'Work Sans',sans-serif;white-space:nowrap">GHS / $1 USD</span><input type="number" id="fx-rate" style="width:48px;background:transparent;border:none;color:var(--gd);font-size:10px;font-family:'Work Sans',sans-serif;outline:none;text-align:right;font-weight:700" value="${USD_RATE}" title="GHS per 1 USD — edit to update all USD figures" oninput="USD_RATE=+this.value||15.5;render()"></div><button class="ibtn" onclick="S.modalMode='apikey';S.showModal=true;render()" title="${ANTHROPIC_KEY?'API key set — click to update':'Set Anthropic API key'}" style="${ANTHROPIC_KEY?'':'border-color:var(--am);color:var(--am)'}">${ANTHROPIC_KEY?'⚙ API Key':'⚙ API Key'}</button><button class="ibtn" onclick="S.modalMode='sync';S.showModal=true;render()">⟳ Sync Sheet</button><button class="nbtn" onclick="S.modalMode='newdeal';S.showModal=true;render()">+ New Deal</button></div>
+  </div>
+  <div id="vc"></div>`;
+  const vc=document.getElementById('vc');
+  switch(S.view){case'pipeline':vc.innerHTML=rPipeline();break;case'kanban':vc.innerHTML=rKanban();break;case'analytics':vc.innerHTML=rAnalytics();break;case'report':vc.innerHTML=rReport();break;}
+  const m=document.getElementById('msgs');if(m)m.scrollTop=m.scrollHeight;
+}
+loadSheet();
+</script>
+</body>
+</html>
